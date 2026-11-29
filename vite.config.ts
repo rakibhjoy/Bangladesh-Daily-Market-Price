@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 
 export default defineConfig({
-  base: './',
+  base: '/Bangladesh-Daily-Market-Price/',
   plugins: [react()],
   resolve: {
     alias: {
