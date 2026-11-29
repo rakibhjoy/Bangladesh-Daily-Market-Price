@@ -35,12 +35,12 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ value, onCha
   });
 
   const selectCls =
-    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-ink-900 font-medium transition focus:border-gov-700 focus:outline-none focus:ring-2 focus:ring-gov-700/15';
+    'w-full rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white px-3.5 py-2.5 text-sm text-slate-800 font-medium transition focus:bg-white focus:border-gov-700 focus:outline-none focus:ring-4 focus:ring-gov-700/10';
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
       <div>
-        <label className="text-[11px] font-bold uppercase tracking-wider text-ink-500 mb-1 flex items-center gap-1">
+        <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5 flex items-center gap-1">
           <MapPin className="w-3.5 h-3.5 text-gov-700" />
           {t('division')}
         </label>
@@ -67,7 +67,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ value, onCha
       </div>
 
       <div>
-        <label className="block text-[11px] font-bold uppercase tracking-wider text-ink-500 mb-1">
+        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
           {t('district')}
         </label>
         <select
@@ -93,7 +93,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ value, onCha
       </div>
 
       <div>
-        <label className="block text-[11px] font-bold uppercase tracking-wider text-ink-500 mb-1">
+        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
           {t('upazila')}
         </label>
         <select
@@ -118,7 +118,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ value, onCha
       </div>
 
       <div>
-        <label className="block text-[11px] font-bold uppercase tracking-wider text-ink-500 mb-1">
+        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
           {t('market')}
         </label>
         <select
