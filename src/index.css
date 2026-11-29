@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.elderly-mode {
+  font-size: 18px;
+}
+
+.elderly-mode h1 {
+  font-size: 2.25rem;
+}
+
+.elderly-mode h2 {
+  font-size: 1.75rem;
+}
+
+.elderly-mode table {
+  font-size: 1.05rem;
+}
+
+.leaflet-container {
+  font-family: 'Inter', 'Noto Sans Bengali', system-ui, sans-serif;
+  z-index: 10;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
