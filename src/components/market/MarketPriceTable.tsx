@@ -12,8 +12,8 @@ import {
   LayoutGrid,
   Table as TableIcon,
   SlidersHorizontal,
-  TrendingUp,
-  TrendingDown,
+  ArrowUpRight,
+  ArrowDownRight,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { products } from '../../data/products';
@@ -30,6 +30,7 @@ interface MarketPriceTableProps {
   initialCategory?: string;
   initialSearch?: string;
   compact?: boolean;
+  showCategoryRail?: boolean;
   pageSize?: number;
 }
 
@@ -41,6 +42,7 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
   initialCategory = '',
   initialSearch = '',
   compact = false,
+  showCategoryRail = false,
   pageSize = 9,
 }) => {
   const {
@@ -68,6 +70,14 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
   const productMap = useMemo(() => new Map(products.map((p) => [p.id, p])), []);
   const marketMap = useMemo(() => new Map(markets.map((m) => [m.id, m])), []);
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), []);
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    products.forEach((p) => {
+      counts.set(p.categoryId, (counts.get(p.categoryId) ?? 0) + 1);
+    });
+    return counts;
+  }, []);
 
   const activeFilterCount = [
     location.divisionId,
@@ -172,17 +182,60 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
   };
 
   const selectCls =
-    'rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white px-3.5 py-2.5 text-sm text-slate-800 font-medium transition focus:bg-white focus:border-gov-700 focus:outline-none focus:ring-4 focus:ring-gov-700/10';
+    'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-ink-900 font-medium transition focus:border-gov-700 focus:outline-none focus:ring-2 focus:ring-gov-700/15';
 
   return (
-    <div className="space-y-5">
-      {/* Clean Modern Toolbar */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-card space-y-4">
-        {/* Primary Action Row */}
+    <div className="space-y-4">
+      {/* Optional Live Category Tab Rail (filters cards instantly on Homepage) */}
+      {showCategoryRail && (
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button
+            type="button"
+            onClick={() => {
+              setCategoryFilter('');
+              setPage(1);
+            }}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold border whitespace-nowrap transition ${
+              categoryFilter === ''
+                ? 'bg-gov-700 text-white border-gov-700'
+                : 'bg-white text-ink-700 border-slate-200 hover:border-gov-700/50 hover:text-ink-950'
+            }`}
+          >
+            {t('allCategories')} ({lang === 'bn' ? toBanglaDigits(products.length) : products.length})
+          </button>
+          {categories.map((cat) => {
+            const cnt = categoryCounts.get(cat.id) ?? 0;
+            const active = categoryFilter === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => {
+                  setCategoryFilter(active ? '' : cat.id);
+                  setPage(1);
+                }}
+                className={`px-3.5 py-2 rounded-lg text-xs font-semibold border whitespace-nowrap transition ${
+                  active
+                    ? 'bg-gov-700 text-white border-gov-700'
+                    : 'bg-white text-ink-700 border-slate-200 hover:border-gov-700/50 hover:text-ink-950'
+                }`}
+              >
+                {lang === 'bn' ? cat.nameBn : cat.nameEn}{' '}
+                <span className={active ? 'text-gov-100' : 'text-ink-400'}>
+                  ({lang === 'bn' ? toBanglaDigits(cnt) : cnt})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Architectural Control Bar */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center gap-3">
           {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
@@ -191,23 +244,22 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
                 setPage(1);
               }}
               placeholder={t('searchPlaceholder')}
-              className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white focus:border-gov-700 focus:outline-none focus:ring-4 focus:ring-gov-700/10 transition"
+              className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:border-gov-700 focus:outline-none focus:ring-2 focus:ring-gov-700/15 transition"
             />
           </div>
 
-          {/* Quick Movement Filter Pills */}
+          {/* Right Action Controls */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl bg-slate-100/90 p-1 border border-slate-200/70">
+            {/* Movement Filter */}
+            <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden bg-white">
               <button
                 type="button"
                 onClick={() => {
                   setMovementFilter('all');
                   setPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                  movementFilter === 'all'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                className={`px-3 py-1.5 text-xs font-semibold transition ${
+                  movementFilter === 'all' ? 'bg-ink-950 text-white' : 'text-ink-700 hover:bg-slate-50'
                 }`}
               >
                 {lang === 'bn' ? 'সব' : 'All'}
@@ -218,13 +270,13 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
                   setMovementFilter('down');
                   setPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition ${
+                className={`px-3 py-1.5 text-xs font-semibold border-l border-slate-300 inline-flex items-center gap-1 transition ${
                   movementFilter === 'down'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-emerald-700 hover:bg-white/80'
+                    ? 'bg-emerald-600 text-white'
+                    : 'text-emerald-700 hover:bg-emerald-50'
                 }`}
               >
-                <TrendingDown className="w-3.5 h-3.5" />
+                <ArrowDownRight className="w-3.5 h-3.5" />
                 {lang === 'bn' ? 'কমেছে' : 'Down'}
               </button>
               <button
@@ -233,45 +285,41 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
                   setMovementFilter('up');
                   setPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition ${
-                  movementFilter === 'up'
-                    ? 'bg-red-600 text-white shadow-sm'
-                    : 'text-red-700 hover:bg-white/80'
+                className={`px-3 py-1.5 text-xs font-semibold border-l border-slate-300 inline-flex items-center gap-1 transition ${
+                  movementFilter === 'up' ? 'bg-red-600 text-white' : 'text-red-700 hover:bg-red-50'
                 }`}
               >
-                <TrendingUp className="w-3.5 h-3.5" />
+                <ArrowUpRight className="w-3.5 h-3.5" />
                 {lang === 'bn' ? 'বেড়েছে' : 'Up'}
               </button>
             </div>
 
-            {/* Filters Toggle Button */}
+            {/* Filters Drawer Toggle */}
             <button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
                 showAdvanced || activeFilterCount > 0
-                  ? 'bg-gov-50 text-gov-800 border-gov-200'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                  ? 'bg-gov-50 text-gov-800 border-gov-700/40'
+                  : 'bg-white text-ink-700 border-slate-300 hover:border-ink-950'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>{lang === 'bn' ? 'ফিল্টার' : 'Filters'}</span>
               {activeFilterCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-gov-700 text-white text-[10px] font-bold tabular-nums">
+                <span className="px-1.5 py-0.5 rounded bg-gov-700 text-white text-[10px] font-bold tabular-nums">
                   {activeFilterCount}
                 </span>
               )}
             </button>
 
-            {/* View Mode Toggle: Cards (default) vs Table */}
-            <div className="inline-flex rounded-xl bg-slate-100/90 p-1 border border-slate-200/70">
+            {/* Cards vs Table Switch */}
+            <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden bg-white">
               <button
                 type="button"
                 onClick={() => setViewMode('cards')}
-                className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition ${
-                  viewMode === 'cards'
-                    ? 'bg-gov-700 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                className={`py-1.5 px-2.5 text-xs font-semibold inline-flex items-center gap-1 transition ${
+                  viewMode === 'cards' ? 'bg-gov-700 text-white' : 'text-ink-700 hover:bg-slate-50'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -280,10 +328,8 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition ${
-                  viewMode === 'table'
-                    ? 'bg-gov-700 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                className={`py-1.5 px-2.5 text-xs font-semibold border-l border-slate-300 inline-flex items-center gap-1 transition ${
+                  viewMode === 'table' ? 'bg-gov-700 text-white' : 'text-ink-700 hover:bg-slate-50'
                 }`}
               >
                 <TableIcon className="w-3.5 h-3.5" />
@@ -293,9 +339,9 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
           </div>
         </div>
 
-        {/* Collapsible Advanced Filters Panel */}
+        {/* Collapsible Location & Sort Panel */}
         {showAdvanced && (
-          <div className="pt-4 border-t border-slate-100 space-y-3.5">
+          <div className="pt-4 border-t border-slate-200 space-y-3">
             <LocationSelector
               value={location}
               onChange={(next) => {
@@ -318,7 +364,7 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
                 <option value="">{t('allCategories')}</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.icon} {lang === 'bn' ? c.nameBn : c.nameEn}
+                    {lang === 'bn' ? c.nameBn : c.nameEn}
                   </option>
                 ))}
               </select>
@@ -383,7 +429,7 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
               <button
                 type="button"
                 onClick={resetAll}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-600 transition"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-sm font-semibold text-ink-700 transition"
               >
                 <RotateCcw className="w-4 h-4" />
                 {t('resetFilters')}
@@ -396,18 +442,18 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
       {/* Card Grid View (Default) */}
       {viewMode === 'cards' ? (
         paginated.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center shadow-card space-y-3">
-            <p className="text-slate-600 font-medium">{t('noData')}</p>
+          <div className="bg-white rounded-xl border border-slate-200 p-12 text-center space-y-3">
+            <p className="text-ink-700 font-medium">{t('noData')}</p>
             <button
               type="button"
               onClick={resetAll}
-              className="px-4 py-2 rounded-xl bg-gov-700 hover:bg-gov-800 text-white text-xs font-semibold transition"
+              className="px-4 py-2 rounded-lg bg-gov-700 hover:bg-gov-800 text-white text-xs font-semibold transition"
             >
               {t('resetFilters')}
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {paginated.map((rec) => {
               const prod = productMap.get(rec.productId)!;
               const mkt = marketMap.get(rec.marketId)!;
@@ -425,40 +471,40 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
           </div>
         )
       ) : (
-        /* Table View */
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-x-auto">
+        /* Editorial Table View */
+        <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/90 border-b border-slate-200/80 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                <th className="py-3.5 px-4 cursor-pointer hover:text-gov-700" onClick={() => toggleSort('product')}>
+              <tr className="bg-[#f4f6f5] border-b border-slate-200 text-[11px] font-bold text-ink-700 uppercase tracking-wider">
+                <th className="py-3 px-4 cursor-pointer hover:text-gov-700" onClick={() => toggleSort('product')}>
                   <span className="inline-flex items-center gap-1">
                     {t('product')} <ArrowUpDown className="w-3.5 h-3.5" />
                   </span>
                 </th>
-                <th className="py-3.5 px-3">{t('category')}</th>
-                <th className="py-3.5 px-3">{t('market')}</th>
-                <th className="py-3.5 px-3">{t('unit')}</th>
-                <th className="py-3.5 px-3 cursor-pointer hover:text-gov-700" onClick={() => toggleSort('minPrice')}>
+                <th className="py-3 px-3">{t('category')}</th>
+                <th className="py-3 px-3">{t('market')}</th>
+                <th className="py-3 px-3">{t('unit')}</th>
+                <th className="py-3 px-3 cursor-pointer hover:text-gov-700" onClick={() => toggleSort('minPrice')}>
                   {t('minPrice')}
                 </th>
-                <th className="py-3.5 px-3 cursor-pointer hover:text-gov-700" onClick={() => toggleSort('avgPrice')}>
+                <th className="py-3 px-3 cursor-pointer hover:text-gov-700" onClick={() => toggleSort('avgPrice')}>
                   {t('avgPrice')}
                 </th>
-                <th className="py-3.5 px-3 cursor-pointer hover:text-gov-700" onClick={() => toggleSort('maxPrice')}>
+                <th className="py-3 px-3 cursor-pointer hover:text-gov-700" onClick={() => toggleSort('maxPrice')}>
                   {t('maxPrice')}
                 </th>
-                <th className="py-3.5 px-3">{t('prevPrice')}</th>
-                <th className="py-3.5 px-3 cursor-pointer hover:text-gov-700" onClick={() => toggleSort('change')}>
+                <th className="py-3 px-3">{t('prevPrice')}</th>
+                <th className="py-3 px-3 cursor-pointer hover:text-gov-700" onClick={() => toggleSort('change')}>
                   {t('change')}
                 </th>
-                <th className="py-3.5 px-3">{t('status')}</th>
-                <th className="py-3.5 px-4 text-right">{lang === 'bn' ? 'কার্যক্রম' : 'Actions'}</th>
+                <th className="py-3 px-3">{t('status')}</th>
+                <th className="py-3 px-4 text-right">{lang === 'bn' ? 'কার্যক্রম' : 'Actions'}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody className="divide-y divide-slate-200/70 text-sm">
               {paginated.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="py-12 text-center text-slate-500">
+                  <td colSpan={11} className="py-12 text-center text-ink-500">
                     {t('noData')}
                   </td>
                 </tr>
@@ -470,57 +516,52 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
                   const isFav = favoriteProductIds.includes(prod.id);
 
                   return (
-                    <tr key={rec.id} className="hover:bg-gov-50/40 transition">
-                      <td className="py-3.5 px-4">
-                        <Link to={`/products/${prod.id}`} className="flex items-center gap-3 group">
-                          <span className="w-9 h-9 rounded-xl bg-slate-50 flex items-center justify-center text-lg shrink-0 border border-slate-200/80">
-                            {prod.emoji}
-                          </span>
-                          <div>
-                            <div className="font-bold text-slate-900 group-hover:text-gov-700">
-                              {lang === 'bn' ? prod.nameBn : prod.nameEn}
-                            </div>
-                            <div className="text-xs text-slate-500">
-                              {lang === 'bn' ? prod.nameEn : prod.nameBn}
-                            </div>
+                    <tr key={rec.id} className="hover:bg-[#f8faf9] transition-colors">
+                      <td className="py-3 px-4">
+                        <Link to={`/products/${prod.id}`} className="group block">
+                          <div className="font-bold text-ink-950 group-hover:text-gov-700">
+                            {lang === 'bn' ? prod.nameBn : prod.nameEn}
+                          </div>
+                          <div className="text-xs text-ink-500">
+                            {lang === 'bn' ? prod.nameEn : prod.nameBn}
                           </div>
                         </Link>
                       </td>
-                      <td className="py-3.5 px-3 text-xs text-slate-600">
-                        {cat.icon} {lang === 'bn' ? cat.nameBn : cat.nameEn}
+                      <td className="py-3 px-3 text-xs text-ink-700">
+                        {lang === 'bn' ? cat.nameBn : cat.nameEn}
                       </td>
-                      <td className="py-3.5 px-3 text-xs font-medium text-slate-800">
+                      <td className="py-3 px-3 text-xs font-medium text-ink-900">
                         {lang === 'bn' ? mkt.nameBn : mkt.nameEn}
                       </td>
-                      <td className="py-3.5 px-3 text-xs text-slate-500">
+                      <td className="py-3 px-3 text-xs text-ink-500">
                         {lang === 'bn' ? prod.unitBn : prod.unitEn}
                       </td>
-                      <td className="py-3.5 px-3 font-medium tabular-nums">{formatCurrency(rec.minPrice, lang)}</td>
-                      <td className="py-3.5 px-3 font-bold text-slate-900 tabular-nums">{formatCurrency(rec.avgPrice, lang)}</td>
-                      <td className="py-3.5 px-3 font-medium tabular-nums">{formatCurrency(rec.maxPrice, lang)}</td>
-                      <td className="py-3.5 px-3 text-slate-500 tabular-nums">{formatCurrency(rec.prevPrice, lang)}</td>
-                      <td className="py-3.5 px-3">
+                      <td className="py-3 px-3 font-medium tabular-nums">{formatCurrency(rec.minPrice, lang)}</td>
+                      <td className="py-3 px-3 font-bold text-ink-950 tabular-nums">{formatCurrency(rec.avgPrice, lang)}</td>
+                      <td className="py-3 px-3 font-medium tabular-nums">{formatCurrency(rec.maxPrice, lang)}</td>
+                      <td className="py-3 px-3 text-ink-500 tabular-nums">{formatCurrency(rec.prevPrice, lang)}</td>
+                      <td className="py-3 px-3">
                         <PriceChangeBadge
                           current={rec.avgPrice}
                           previous={rec.prevPrice}
                           status={rec.verificationStatus}
                         />
                       </td>
-                      <td className="py-3.5 px-3">
+                      <td className="py-3 px-3">
                         <VerificationBadge status={rec.verificationStatus} />
                       </td>
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
                           <Link
                             to={`/products/${prod.id}`}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-gov-700 hover:bg-slate-100 transition"
+                            className="p-1.5 rounded-md text-ink-500 hover:text-gov-700 hover:bg-slate-100 transition"
                             title={t('viewDetails')}
                           >
                             <Eye className="w-4 h-4" />
                           </Link>
                           <Link
                             to={`/compare?product=${prod.id}`}
-                            className="p-1.5 rounded-lg text-gov-700 hover:bg-gov-50 transition"
+                            className="p-1.5 rounded-md text-gov-700 hover:bg-gov-50 transition"
                             title={t('comparePrice')}
                           >
                             <Scale className="w-4 h-4" />
@@ -528,8 +569,8 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
                           <button
                             type="button"
                             onClick={() => toggleFavoriteProduct(prod.id)}
-                            className={`p-1.5 rounded-lg transition ${
-                              isFav ? 'text-red-500 bg-red-50' : 'text-slate-400 hover:bg-slate-100'
+                            className={`p-1.5 rounded-md transition ${
+                              isFav ? 'text-red-600 bg-red-50' : 'text-ink-400 hover:bg-slate-100'
                             }`}
                           >
                             <Heart className="w-4 h-4" fill={isFav ? 'currentColor' : 'none'} />
@@ -546,7 +587,7 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
       )}
 
       {/* Clean Pagination Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 shadow-card">
+      <div className="bg-white rounded-xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-700">
         <span className="font-medium tabular-nums">
           {filtered.length === 0
             ? lang === 'bn'
@@ -567,12 +608,12 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
             type="button"
             disabled={safePage <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-50 text-slate-700 font-semibold transition"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-slate-300 bg-white disabled:opacity-40 hover:border-ink-950 text-ink-900 font-semibold transition"
           >
             <ChevronLeft className="w-4 h-4" />
             <span className="hidden sm:inline">{lang === 'bn' ? 'পূর্ববর্তী' : 'Prev'}</span>
           </button>
-          <span className="px-3 py-1.5 rounded-xl bg-gov-50 text-gov-800 font-bold tabular-nums">
+          <span className="px-3 py-1.5 rounded-md bg-[#f1f4f2] text-ink-950 font-bold tabular-nums">
             {lang === 'bn'
               ? `${toBanglaDigits(safePage)} / ${toBanglaDigits(totalPages)}`
               : `${safePage} / ${totalPages}`}
@@ -581,7 +622,7 @@ export const MarketPriceTable: React.FC<MarketPriceTableProps> = ({
             type="button"
             disabled={safePage >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-50 text-slate-700 font-semibold transition"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-slate-300 bg-white disabled:opacity-40 hover:border-ink-950 text-ink-900 font-semibold transition"
           >
             <span className="hidden sm:inline">{lang === 'bn' ? 'পরবর্তী' : 'Next'}</span>
             <ChevronRight className="w-4 h-4" />

@@ -5,31 +5,34 @@ export default {
     extend: {
       colors: {
         gov: {
-          50: '#ecfdf5',
-          100: '#d1fae5',
-          200: '#a7f3d0',
-          300: '#6ee7b7',
-          400: '#34d399',
-          500: '#10b981',
-          600: '#059669',
+          50: '#eef7f4',
+          100: '#d5ece4',
+          200: '#add9ca',
+          300: '#7ac0aa',
+          400: '#45a187',
+          500: '#1f846b',
+          600: '#0a7558',
           700: '#006a4e', // Official Bangladesh Green
-          800: '#00563f',
-          900: '#033f2f',
-          950: '#02261c',
+          800: '#00533d',
+          900: '#023b2c',
+          950: '#04241b',
+        },
+        ink: {
+          950: '#0b1310',
+          900: '#14201b',
+          700: '#33423c',
+          500: '#5e6e67',
+          400: '#86948e',
         },
         bdred: {
-          500: '#f42a41', // Official Bangladesh Red accent
-          600: '#dc2626',
+          500: '#da291c',
+          600: '#c81e1e',
         },
       },
       fontFamily: {
+        display: ['Plus Jakarta Sans', 'Noto Sans Bengali', 'Inter', 'system-ui', 'sans-serif'],
         sans: ['Inter', 'Noto Sans Bengali', 'system-ui', 'sans-serif'],
         bengali: ['Noto Sans Bengali', 'Inter', 'system-ui', 'sans-serif'],
-      },
-      boxShadow: {
-        card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -4px rgba(15, 23, 42, 0.05)',
-        'card-hover': '0 4px 10px rgba(15, 23, 42, 0.06), 0 16px 32px -8px rgba(0, 106, 78, 0.12)',
-        float: '0 12px 36px -8px rgba(2, 38, 28, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06)',
       },
     },
   },

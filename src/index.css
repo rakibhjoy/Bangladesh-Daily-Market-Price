@@ -11,8 +11,12 @@
 
   body {
     font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
-    background-color: #f6f8f7;
-    color: #0f172a;
+    background-color: #f7f8f7;
+    color: #0b1310;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', 'Inter', system-ui, sans-serif;
   }
 }
 
@@ -20,9 +24,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-.hero-grid-bg {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-  background-size: 24px 24px;
+/* Subtle horizontal scrollbars for category & ticker rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .elderly-mode {
@@ -31,7 +39,7 @@
 }
 
 .elderly-mode h1 {
-  font-size: 2.35rem;
+  font-size: 2.4rem;
 }
 
 .elderly-mode h2 {
