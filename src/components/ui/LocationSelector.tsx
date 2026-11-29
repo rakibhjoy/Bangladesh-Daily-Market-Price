@@ -16,7 +16,7 @@ interface LocationSelectorProps {
   compact?: boolean;
 }
 
-export const LocationSelector: React.FC<LocationSelectorProps> = ({ value, onChange, compact = false }) => {
+export const LocationSelector: React.FC<LocationSelectorProps> = ({ value, onChange }) => {
   const { lang, t } = useApp();
 
   const filteredDistricts = value.divisionId
@@ -35,12 +35,12 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ value, onCha
   });
 
   const selectCls =
-    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-gov-700 focus:outline-none focus:ring-2 focus:ring-gov-700/20';
+    'w-full rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white px-3.5 py-2.5 text-sm text-slate-800 font-medium transition focus:bg-white focus:border-gov-700 focus:outline-none focus:ring-4 focus:ring-gov-700/10';
 
   return (
-    <div className={`grid grid-cols-1 sm:grid-cols-2 ${compact ? 'lg:grid-cols-4' : 'lg:grid-cols-4'} gap-3`}>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
       <div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1 flex items-center gap-1">
+        <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5 flex items-center gap-1">
           <MapPin className="w-3.5 h-3.5 text-gov-700" />
           {t('division')}
         </label>
@@ -67,7 +67,9 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ value, onCha
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1">{t('district')}</label>
+        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+          {t('district')}
+        </label>
         <select
           aria-label={t('district')}
           className={selectCls}
@@ -91,7 +93,9 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ value, onCha
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1">{t('upazila')}</label>
+        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+          {t('upazila')}
+        </label>
         <select
           aria-label={t('upazila')}
           className={selectCls}
@@ -114,7 +118,9 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ value, onCha
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-slate-600 mb-1">{t('market')}</label>
+        <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+          {t('market')}
+        </label>
         <select
           aria-label={t('market')}
           className={selectCls}
@@ -137,4 +143,3 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ value, onCha
     </div>
   );
 };
-

@@ -17,7 +17,7 @@ export function App() {
   return (
     <AppProvider>
       <HashRouter>
-        <div className="min-h-screen flex flex-col bg-gov-50/30 text-slate-900">
+        <div className="min-h-screen flex flex-col bg-[#f6f8f7] text-slate-900">
           <Header />
           <main className="flex-1">
             <Routes>
@@ -40,4 +40,3 @@ export function App() {
 }
 
 export default App;
-

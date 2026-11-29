@@ -5,23 +5,37 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+    background-color: #f6f8f7;
+    color: #0f172a;
   }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-grid-bg {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 .elderly-mode {
   font-size: 18px;
+  line-height: 1.65;
 }
 
 .elderly-mode h1 {
-  font-size: 2.25rem;
+  font-size: 2.35rem;
 }
 
 .elderly-mode h2 {
-  font-size: 1.75rem;
+  font-size: 1.85rem;
 }
 
 .elderly-mode table {
@@ -38,4 +52,3 @@
     display: none !important;
   }
 }
-
